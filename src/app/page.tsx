@@ -1,103 +1,141 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import FeaturesSection from "@/components/FeaturesSection";
+import Footer from "@/components/Footer";
+import Logo from "@/components/Logo";
+
+const HERO_TITLE = "Upleads";
+const HERO_SUBTITLE = "Fast, simple, and reliable CRM built for paid-traffic marketers.";
+const CTA_TEXT = "Join our early access list.";
+const CTA_BUTTON = "Early Access";
+const CTA_PLACEHOLDER = "Your email";
+const CTA_SUCCESS = "Thank you! You’re on the list.";
+const CTA_ERROR = "Please enter a valid email address.";
+const FEATURES = [
+  {
+    title: "Never lose a lead",
+    desc: "All your leads, always tracked and never lost."
+  },
+  {
+    title: "Track UTM & ad performance",
+    desc: "See which campaigns drive results with full UTM analytics."
+  },
+  {
+    title: "Simple, fast, and reliable",
+    desc: "No clutter. Just the tools you need, lightning fast."
+  }
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("loading");
+    try {
+      await new Promise((res) => setTimeout(res, 800));
+      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Invalid email");
+      setStatus("success");
+      setEmail("");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <div className="relative min-h-screen flex flex-col bg-transparent">
+      {/* Animated background glow */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center">
+        <div className="w-[60vw] h-[60vw] max-w-3xl max-h-3xl bg-cyan-600/10 blur-3xl rounded-full animate-pulse-slow" />
+      </div>
+      {/* Sticky Navbar */}
+      <nav className="sticky top-0 z-20 w-full bg-transparent backdrop-blur-md py-4 flex items-center justify-between px-6 border-b border-zinc-800/40">
+        <Logo />
+        <a href="#early-access" className="text-accent hover:underline font-medium transition-colors duration-300">Early Access</a>
+      </nav>
+      {/* Hero Section */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 pt-16 pb-8 z-10">
+        <section className="w-full max-w-2xl mx-auto text-center flex flex-col items-center gap-6">
+          <h1 className="mb-2 flex items-center justify-center w-full">
+            <span className="text-5xl sm:text-7xl font-extrabold tracking-tight">
+              {/* @ts-expect-error: Logo accepts className and iconSize props */}
+              <Logo className="text-5xl sm:text-7xl" iconSize={36} />
+            </span>
+          </h1>
+          <p className="text-lg sm:text-2xl text-zinc-300 font-medium mb-2">
+            {HERO_SUBTITLE}
+          </p>
+          <p className="text-base text-zinc-400 mb-4">{CTA_TEXT}</p>
+          <form
+            id="early-access"
+            onSubmit={handleSubmit}
+            className="w-full flex flex-col sm:flex-row items-center gap-3 justify-center"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+            <Input
+              type="email"
+              required
+              placeholder={CTA_PLACEHOLDER}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="flex-1 bg-zinc-900/80 border-zinc-700 text-zinc-100 placeholder:text-zinc-500 shadow-md focus:ring-accent focus:border-accent"
+              disabled={status === "loading"}
+              aria-label="Email address"
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <Button
+              type="submit"
+              className="px-6 py-2 bg-accent hover:bg-accent/80 text-white font-semibold shadow-lg transition duration-300 ease-in-out"
+              disabled={status === "loading"}
+            >
+              {status === "loading" ? "Sending..." : CTA_BUTTON}
+            </Button>
+          </form>
+          {status === "success" && (
+            <p className="text-cyan-400 text-sm mt-2">{CTA_SUCCESS}</p>
+          )}
+          {status === "error" && (
+            <p className="text-red-400 text-sm mt-2">{CTA_ERROR}</p>
+          )}
+        </section>
+        {/* Features Section */}
+        <FeaturesSection features={FEATURES} />
+        {/* Second CTA Section */}
+        <section className="w-full max-w-xl mx-auto mt-16 mb-8 bg-zinc-900/80 rounded-2xl shadow-xl p-8 flex flex-col items-center gap-4 border border-zinc-800">
+          <h2 className="text-2xl font-bold text-white mb-2">Ready to grow your leads?</h2>
+          <p className="text-zinc-300 mb-2">Get early access and be the first to try Upleads.</p>
+          <form
+            onSubmit={handleSubmit}
+            className="w-full flex flex-col sm:flex-row items-center gap-3 justify-center"
           >
-            Read our docs
-          </a>
-        </div>
+            <Input
+              type="email"
+              required
+              placeholder={CTA_PLACEHOLDER}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="flex-1 bg-zinc-900/80 border-zinc-700 text-zinc-100 placeholder:text-zinc-500 shadow-md focus:ring-accent focus:border-accent"
+              disabled={status === "loading"}
+              aria-label="Email address"
+            />
+            <Button
+              type="submit"
+              className="px-6 py-2 bg-accent hover:bg-accent/80 text-white font-semibold shadow-lg transition duration-300 ease-in-out"
+              disabled={status === "loading"}
+            >
+              {status === "loading" ? "Sending..." : CTA_BUTTON}
+            </Button>
+          </form>
+          {status === "success" && (
+            <p className="text-cyan-400 text-sm mt-2">{CTA_SUCCESS}</p>
+          )}
+          {status === "error" && (
+            <p className="text-red-400 text-sm mt-2">{CTA_ERROR}</p>
+          )}
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      <Footer />
     </div>
   );
 }
